@@ -1,0 +1,13 @@
+name: Build and test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with GCC
+        run: gcc -std=c17 -O2 -Wall -Wextra -Wpedantic src/main.c src/huffman.c -o bitpack
+      - name: Check round trips, invalid archives and overwrite protection
+        run: python3 verify.py
