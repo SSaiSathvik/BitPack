@@ -6,6 +6,38 @@ BitPack chooses the smallest representation for each 32 KiB block of a file. It 
 
 **158 automated checks** cover 51 byte-for-byte round trips, 105 malformed archives and two attempts to overwrite existing files. [See measured sizes](RESULTS.md).
 
+## From file to archive and back
+
+![Recorded CLI run compressing main.c, checking CRC, restoring the file and verifying identical bytes](demo.gif)
+
+```mermaid
+flowchart TD
+  A[Read up to 32 KiB] --> B[Count bytes and runs]
+  B --> C[Build Huffman tree with a min-heap]
+  C --> D{Smallest payload including tables}
+  D -->|Raw| E[Copy bytes]
+  D -->|Huffman| F[Write symbol counts and bits]
+  D -->|RLE| G[Write run pairs]
+  E --> H[Write block and update CRC-32]
+  F --> H
+  G --> H
+  H -->|More data| A
+  H -->|End| I[Write terminator and file checksum]
+```
+
+## Benchmark
+
+Input | Archive bytes | Savings | Compress MiB/s | Restore MiB/s
+---|---:|---:|---:|---:
+Uniform random | 16,778,762 | -0.009% | 127.13 | 238.71
+64 symbols | 12,683,274 | 24.402% | 53.03 | 59.06
+Long runs | 263,690 | 98.428% | 197.24 | 265.07
+Single symbol | 3,594 | 99.979% | 156.24 | 155.73
+
+Each input is 16 MiB. The random sample grew by 1,546 bytes because raw blocks still need headers and a file checksum. The 64-symbol sample benefits from shorter Huffman codes. Long runs alternate 128 copies of A with 128 copies of B.
+
+Run `python benchmark.py ./bitpack` or `python benchmark.py .\bitpack.exe` after building. Results use median throughput over five timed runs per input after one warm-up. All 24 round trips were checked byte for byte. The timer includes process startup and file I/O, with normal OS caching. These measurements cover synthetic inputs on Linux x86-64 with GCC 14.2 at `-O2`. Speeds vary by machine and workload.
+
 ## Quick start
 
 Build with GCC and run the commands from the repository root. Use fresh output filenames each time. On Windows, you can also run `demo.cmd` after compiling to try a round trip in a temporary folder.
