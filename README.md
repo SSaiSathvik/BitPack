@@ -1,6 +1,6 @@
 # BitPack | Lossless file compression in C17
 
-[![Build and test](https://github.com/SSaiSathvik/BitPack/actions/workflows/test.yml/badge.svg)](https://github.com/SSaiSathvik/BitPack/actions/workflows/test.yml)
+[![Verification](https://github.com/SSaiSathvik/BitPack/actions/workflows/test.yml/badge.svg)](https://github.com/SSaiSathvik/BitPack/actions/workflows/test.yml) ![Stack](https://img.shields.io/badge/Language-C17-494484) [![Compress a file](https://img.shields.io/badge/Compress%20a%20file-166564)](https://ssaisathvik.github.io/#bitpack)
 
 BitPack chooses the smallest representation for each 32 KiB block of a file. It compares Huffman coding, run-length encoding and raw storage, including the cost of the Huffman frequency table. A CRC-32 of the original bytes lets you check an archive without saving the decoded data. The engine uses the C standard library and a Windows-specific exclusive file creation routine. No compression libraries are linked.
 
